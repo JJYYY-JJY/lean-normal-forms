@@ -222,12 +222,6 @@ Consequently,
 \end{split}
  \label{eq:outputlenexpanded}
 \end{equation}
-Equivalently, if \code{smithOutputBinarySize} denotes the concatenated inner payload in \eqref{eq:outputcodec}, then
-\begin{equation}
- |\enc_{\mathrm{out}}(r)|=
- 2\,\mcode{smithOutputBinarySize}(r)+2.
- \label{eq:outputlen}
-\end{equation}
 
 Both codecs use prefix decoders and prove a streaming round trip with an arbitrary suffix:
 \[
@@ -285,18 +279,7 @@ In the accompanying Lean artifact, definitional reduction of the two transparent
 \end{equation}
 Thus $C_c=2^{2{,}150{,}687}$ and $C_o=2^{98{,}990}$.  Appendix~\ref{app:ledger} displays the recurrence and degree ledger from which these reductions arise.
 
-\begin{remark}[Displayed degrees]
-The theorem is stated using the transparent source definitions $d_c,C_c,d_o,C_o$.  In the artifact, $d_c$ and $d_o$ reduce to the values in \eqref{eq:reduceddegrees}; Appendix~\ref{app:ledger} reconstructs them from the displayed degree rules.
-\end{remark}
-
-The public endpoint returns the data and proofs:
-\begin{lstlisting}
-def verifiedSmithPolynomialBitCost {n : Nat}
-    (A : Matrix (Fin n) (Fin n) Int)
-    (hdet : Not (A.det = 0)) :
-    VerifiedSmithPolynomialBitCostResult A hdet
-\end{lstlisting}
-Its result contains the execution, the algebraic equations, canonicality, equality of the reported cost with the trace fold, and the two inequalities in \cref{thm:main}.
+The formal endpoint \decl{verifiedSmithPolynomialBitCost} returns the execution and the proofs summarized in \cref{thm:main}.
 
 \section{The Kannan--Bachem computation}
 \label{sec:algorithm}
@@ -310,13 +293,13 @@ The program follows the control structure of Kannan and Bachem's Smith procedure
 \footnotesize
 \begin{tabularx}{\linewidth}{@{}p{0.16\linewidth}p{0.30\linewidth}X@{}}
 \toprule
-Kannan--Bachem & Paper-level operation & Principal Lean components \\
+Kannan--Bachem & Paper-level operation & Formal mechanism \\
 \midrule
-HNF Step 2 & column permutation in the original orientation; row preparation after transposition & \decl{Principal.prepare}, costed complementary-minor scan \\
+HNF Step 2 & column permutation in the original orientation; row preparation after transposition & deterministic complementary-minor scan \\
 SNF Step 4 & left HNF of the active column & bounded-column / left-Hermite execution \\
 SNF Step 5 & HNF of the active lower block & prepared principal HNF on a transpose \\
-SNF Step 6 & repeat if the active column is not cleared & \decl{firstUndivisibleBelowWithCost}, another pass \\
-SNF Step 7 & find an entry not divisible by the pivot and add its column to the active column & exact clear, lower-block search, \decl{injectExecution}, another pass \\
+SNF Step 6 & repeat if the active column is not cleared & costed below-pivot search, another pass \\
+SNF Step 7 & find an entry not divisible by the pivot and add its column to the active column & exact clear, costed lower-block search, injection, another pass \\
 \bottomrule
 \end{tabularx}
 \caption{Correspondence with the original HNF and SNF steps~\protect\cite{kannan1979}.}
@@ -379,7 +362,7 @@ The two phase certificates are composed.  Composition executes four dense produc
 \subsection{Pivot stabilization: entry contract and postcondition}
 \label{sec:stabilize}
 
-The recursive function \decl{stabilizeFrom} is entered with the contract produced by a pass:
+The stabilization recursion is entered with the contract produced by a pass:
 \begin{enumerate}
   \item $p=A_{00}\ne0$;
   \item $p$ is normalized;
@@ -456,14 +439,6 @@ Induction on dimension establishes the forward equation, reverse equation, inver
 For every nonsingular square integer matrix $A$, the pure function and the instrumented execution return the same five data matrices.  They satisfy \eqref{eq:forward}--\eqref{eq:vinv}; $S$ satisfies the Smith predicate and equals the canonical reference Smith matrix.
 \end{proposition}
 
-The corresponding declarations are
-\begin{center}
-\small
-\decl{smithExecution_value}, \decl{smithExecution_replay},\\
-\decl{smithExecution_inverse_identities}, and
-\decl{smithExecution_eq_reference}.
-\end{center}
-
 \section{Termination by binary pivot descent}
 \label{sec:termination}
 
@@ -479,7 +454,7 @@ For $a>0$,
 \[
   2^{\natsize(a)-1}\le a<2^{\natsize(a)}.
 \]
-Multiplying the left inequality by $2$ gives $2^{\natsize(a)}\le2a\le b$.  The characterization of \code{Nat.size} by powers of two therefore yields $\natsize(a)<\natsize(b)$.  This is the theorem \decl{natSize_lt_of_two_mul_le}.
+Multiplying the left inequality by $2$ gives $2^{\natsize(a)}\le2a\le b$.  The characterization of \code{Nat.size} by powers of two therefore yields $\natsize(a)<\natsize(b)$.
 \end{proof}
 
 Let $p$ be the current pivot, $e$ a first-column entry with $p\nmid e$, and $q$ the pivot produced by the next pass.  The pass shape proves
@@ -496,9 +471,6 @@ Since $q\ne0$, Lemma~\ref{lem:sizebridge} gives
   \natsize(|q|)<\natsize(|p|).
   \label{eq:sizedescent}
 \end{equation}
-The formal bridge from divisibility to \eqref{eq:halving} is
-\decl{natAbs_two_mul_le_of_dvd_dvd_not_dvd}; the final size theorem is
-\decl{natAbs_size_lt_of_dvd_dvd_not_dvd}.
 
 The injection branch uses the same lemma.  Clearing and injection preserve $p$, and the chosen lower-right witness becomes a first-column entry not divisible by $p$.  The subsequent pass thus satisfies \eqref{eq:sizedescent}.
 
@@ -506,7 +478,7 @@ The actual termination measure is
 \[
   \mu(A)=\mcode{Nat.size}(|A_{00}|).
 \]
-Every recursive call of \decl{stabilizeFrom} carries a proof that $\mu$ decreases.  The same induction gives
+Every recursive stabilization call carries a proof that $\mu$ decreases.  The same induction gives
 \[
   \mcode{passes}(\mcode{stabilizeFrom}(A))
     \le \mcode{Nat.size}(|A_{00}|),
@@ -556,7 +528,7 @@ Its value contains $g$, both Bezout coefficients, both exact quotients, and mutu
 The theorem concerns the arithmetic grammar in \cref{tab:primitives}.  The following operations lie outside that grammar:
 
 \begin{itemize}
-  \item \code{SignMagnitude.ofInt} is treated as the interpretation of an integer coefficient in the arithmetic model, not as a separately charged conversion;
+  \item interpreting an integer coefficient in the sign-magnitude model is not charged as a separate conversion;
   \item matrix indexing, finite-index construction, transposition, reindexing, list concatenation, and construction of records or proof fields are structural and carry zero arithmetic cost;
   \item determinant evaluation, row or column updates, and dense products have no aggregate parent charge: they emit the addition and multiplication leaves they execute;
   \item the bounded Bezout block is represented by one opaque macro charge whose stored cost includes its internal XGCD, gcd test, and optional exact divisions; those internals are not emitted as separate child charges;
@@ -569,42 +541,20 @@ The flat trace is assembled from the charge lists carried by the executed transi
 
 Each leaf stores its operands, its primitive run, and a proof that the run is exactly the named primitive on those operands.  The algorithm uses the stored run's value; the trace fold uses the same run's cost.
 
-Principal HNF and bounded-column HNF share a state transition kernel.  A Bezout transition binds one \code{boundedBezoutBlockWithCost} run.  Its forward matrix, inverse matrix, and opaque charge all refer to that run.  A reduction-above transition similarly binds one quotient/remainder run.  Three instrumented dense products then compute $B'$, $U'$, and $U'^{-1}$, and later control flow reads the resulting $B'$.
+Principal HNF and bounded-column HNF share a state transition kernel.  A Bezout transition binds one bounded-Bezout run.  Its forward matrix, inverse matrix, and opaque charge all refer to that run.  A reduction-above transition similarly binds one quotient/remainder run.  Three instrumented dense products then compute $B'$, $U'$, and $U'^{-1}$, and later control flow reads the resulting $B'$.
 
-\decl{PrincipalExecutionCoverage} connects the trace to the executed transition sequence.  It is generated from the initial state and the exact transitions, and yields:
+A coverage derivation connects the trace to the exact transition sequence: every transition refines the corresponding pure row step, the trace contains every transition charge exactly once, and each Bezout transformation and charge share the same stored run.
 
-\begin{itemize}
-  \item \decl{principalExecution_transitionAdequate}: each executed transition refines the corresponding pure row step;
-  \item \decl{principalExecution_chargeComplete}: the execution carries a coverage derivation from its initial state;
-  \item \decl{principalExecution_singleOwner}: the complete trace is the flattening of the transition charge bundles;
-  \item \decl{principalExecution_bezoutRun_shared}: the matrices and block charge share one stored Bezout run.
-\end{itemize}
-
-Smith execution composes covered HNF executions with costed divisibility searches, clearing, injection, certificate composition, and lower-right recursion.  A certificate composition executes exactly four dense products.  The public definitions are
-
-\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
-def smithWithCost A hdet :=
-  let run := smithExecution A hdet
-  { value := run.value,
-    cost := traceBitCost run.charges }
-\end{lstlisting}
-\noindent\begin{minipage}{\linewidth}
-\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
-def smithOperationCount A hdet :=
-  traceOperationCount (smithExecution A hdet).charges
-\end{lstlisting}
-\end{minipage}
-
-The macro count is diagnostic.  It reports additions, multiplications, bounded-XGCD calls, normalizations, and standalone quotient/remainder calls.  Zero tests and magnitude comparisons are included in bit cost but not in that macro total.  The operation projection of one opaque Bezout-block leaf reports one XGCD and, when $g\ne0$, two exact-division roles without creating additional bit-cost leaves.
+Smith execution composes covered HNF executions with costed divisibility searches, clearing, injection, certificate composition, and lower-right recursion.  A certificate composition executes exactly four dense products.
 
 \begin{proposition}[Trace alignment]
-For every nonsingular input, the execution value equals the pure Kannan--Bachem value.  The complete trace is assembled by concatenating the recorded charge lists of the covered transitions and recursive calls.  For each Bezout transition, the transformation matrices and the block charge refer to the same stored block run.  The cost reported by \code{smithWithCost} is definitionally the fold of that trace.
+For every nonsingular input, the execution value equals the pure Kannan--Bachem value.  The complete trace is assembled by concatenating the recorded charge lists of the covered transitions and recursive calls.  For each Bezout transition, the transformation matrices and the block charge refer to the same stored block run.  The reported cost is definitionally the fold of that trace.
 \end{proposition}
 
 \section{Coefficient bounds and explicit work recurrences}
 \label{sec:bounds}
 
-This section gives the dependency spine used in the proof.  Appendix~\ref{app:ledger} expands every auxiliary function appearing below and records its Lean declaration.  The formulas in the appendix are sufficient to recalculate the degree ledger without consulting the source tree.  We use $n$ for a matrix dimension, $d$ for the current active dimension, $k=d-1$, and $b,w$ for coefficient-width bounds; sans-serif symbols denote cost functions.
+This section gives the dependency spine used in the proof.  Appendix~\ref{app:ledger} expands every auxiliary function appearing below, so the degree ledger can be recalculated directly from the displayed formulas.  We use $n$ for a matrix dimension, $d$ for the current active dimension, $k=d-1$, and $b,w$ for coefficient-width bounds; sans-serif symbols denote cost functions.
 
 For a finite integer matrix $A$, write
 \begin{equation}
@@ -613,23 +563,23 @@ For a finite integer matrix $A$, write
  \mcode{matrixBitLength}(A)=\natsize\bigl(H(A)\bigr),
  \label{eq:matrixheightwidth}
 \end{equation}
-where the maximum is $0$ when the matrix has no entries.  These quantities are the Lean definitions \decl{matrixHeight} and \decl{matrixBitLength}.
+where the maximum is $0$ when the matrix has no entries.
 
 \Cref{tab:boundspine} records the main domination theorems connecting actual trace folds to the recurrences displayed in this section.  Their width and nonsingularity assumptions are supplied by the preceding execution stage.
 
 \begin{table}[ht]
 \centering
 \scriptsize
-\begin{tabularx}{\linewidth}{@{}p{0.15\linewidth}p{0.17\linewidth}p{0.17\linewidth}X@{}}
+\begin{tabularx}{\linewidth}{@{}p{0.24\linewidth}p{0.31\linewidth}X@{}}
 \toprule
-Stage & Bounded execution quantity & Paper bound & Lean domination theorem \\
+Stage & Bounded execution quantity & Paper bound \\
 \midrule
-principal HNF & principal trace & $\mathsf{PHNF}$, \eqref{eq:phnf} & \decl{principalExecution_cost_le_of_ready} \\
-prepared HNF & prepared-principal trace & $\mathsf{Prepared}$, \eqref{eq:preparedprincipal} & \decl{preparedPrincipalExecution_cost_le} \\
-bounded column & bounded-column trace & $\mathsf{Column}$, \eqref{eq:columnbound} & \decl{boundedColumnExecution_cost_le} \\
-Smith pass & one pass trace & $\mathsf{Pass}$, \eqref{eq:passbound} & \decl{passExecution_cost_le} \\
-stabilization & full stabilization trace & $\mathsf{Stab}$, \eqref{eq:stabbound} & \decl{stabilizeExecution_cost_le} \\
-outer Smith recursion & complete Smith trace & $\mathsf{Smith}$, \eqref{eq:smithrec} & \decl{smithExecution_cost_le_work} \\
+principal HNF & principal trace & $\mathsf{PHNF}$, \eqref{eq:phnf} \\
+prepared HNF & prepared-principal trace & $\mathsf{Prepared}$, \eqref{eq:preparedprincipal} \\
+bounded column & bounded-column trace & $\mathsf{Column}$, \eqref{eq:columnbound} \\
+Smith pass & one pass trace & $\mathsf{Pass}$, \eqref{eq:passbound} \\
+stabilization & full stabilization trace & $\mathsf{Stab}$, \eqref{eq:stabbound} \\
+outer Smith recursion & complete Smith trace & $\mathsf{Smith}$, \eqref{eq:smithrec} \\
 \bottomrule
 \end{tabularx}
 \caption{The theorem spine from instrumented executions to explicit work recurrences.}
@@ -816,12 +766,12 @@ For original input width $b$, set
  W(n,b)=\max\bigl(b,D(n,b)\bigr).
  \label{eq:workwidth}
 \end{equation}
-The two-parameter recursive work bound evaluated by the Smith benchmark is
+The two-parameter recursive work bound is
 \begin{equation}
  \mathsf{Exec}(n,b)=\mathsf{Smith}(n,W(n,b)).
  \label{eq:closedexec}
 \end{equation}
-This is \decl{smithExecutionPolynomialBitOperationBound}.  It is not yet the final one-variable monomial witness in \cref{thm:main}; that additional closure and codec substitution is performed in \cref{sec:poly}.
+This is not yet the final one-variable monomial witness in \cref{thm:main}; that additional closure and codec substitution is performed in \cref{sec:poly}.
 
 The transformation-certificate width and common output-entry width are
 \begin{align}
@@ -934,13 +884,13 @@ Layer & Status & Content \\
 \midrule
 arithmetic trace & proved & exact stored costs of the designated sign-magnitude leaves, trace construction and coverage, and a fixed-polynomial bound \\
 structural/RAM cost & not formalized & indexing, traversal, representation conversion, allocation, list and record construction, decoding, and serialization \\
-compiled runtime & observational only & native smoke tests and timings; no compiler, garbage-collector, or wall-clock theorem \\
+compiled runtime & not formalized & compiler, garbage collector, and wall-clock execution \\
 \bottomrule
 \end{tabularx}
 \caption{Resource-model boundary.}
 \label{tab:resourcelayers}
 \end{table}
-A machine-time theorem would need a structural trace or an imperative refinement, followed by a simulation of the relevant data-structure operations in a stated machine model.  In the current model, \code{SignMagnitude.ofInt} interprets an integer coefficient but is not a charged conversion algorithm.
+A machine-time theorem would need a structural trace or an imperative refinement, followed by a simulation of the relevant data-structure operations in a stated machine model.
 
 The trace uses two levels of granularity.  Addition, multiplication, and quotient/remainder are fine-grained leaves.  The bounded Bezout block is represented by one opaque charge for its bounded-XGCD computation and two optional exact divisions.  Comparing implementations would require expanding this block or proving a simulation theorem for its counter.
 
@@ -982,15 +932,6 @@ The bounded-XGCD coefficient widths and costs are
  \mathsf{Scalar}(w)&=X(w)+1+3\DivCost(w,w)+1.
  \label{eq:scalarapp}
 \end{align}
-The corresponding declarations are:
-\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
-boundedXGCDCoefficientBitLengthBound
-boundedXGCDRawCoefficientBitLengthBound
-boundedXGCDReductionCostBound
-boundedXGCDEuclideanUpdateCostBound
-boundedIntXGCDUniformBitOperationBound
-principalScalarTransitionBitOperationBound
-\end{lstlisting}
 
 For Bird evaluation, define
 \begin{align*}
@@ -1009,12 +950,6 @@ Then
                   +\MulCost\bigl(1,I(n,b,n)\bigr).
  \label{eq:detexecapp}
 \end{equation}
-The corresponding declarations are:
-\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
-iterationBitLengthBound
-determinantEntryExecutionBitOperationBound
-determinantExecutionBitOperationBound
-\end{lstlisting}
 
 \subsection{Principal and bounded-column width ledger}
 
@@ -1043,13 +978,6 @@ The forward and inverse prefix widths are
  I_P(k+1,b)&=(k+1)+b+k\bigl(k+P(k+1,b)\bigr)+2.
  \label{eq:principalinverseapp}
 \end{align}
-The corresponding declarations are the stage-width family from
-\code{stageMinorPolynomialBits} through
-\code{principalPolynomialBitLengthBound}, followed by:
-\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
-principalMultiplierPrefixPolynomialBitLengthBound
-principalInversePrefixPolynomialBitLengthBound
-\end{lstlisting}
 
 The bounded-column widths are
 \begin{align}
@@ -1063,14 +991,8 @@ The bounded-column widths are
  I_C(k+1,b)&=\natsize(k+1)+b+D(k,B_C(k+1,b)).
  \label{eq:bcinverseapp}
 \end{align}
-They correspond respectively to:
-\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
-boundedColumnIntermediatePolynomialBitLengthBound
-boundedColumnMultiplierPolynomialBitLengthBound
-boundedColumnInversePolynomialBitLengthBound
-\end{lstlisting}
 
-\subsection{Pass, stabilization, and Smith ledger}
+\subsection{Pass certificate-width ledger}
 
 For prepared principal HNF on an active block of order $k+1$, define
 \begin{align*}
@@ -1087,38 +1009,11 @@ With $b_L=B_C(k+1,b)$, the unrounded pass width is
 \end{equation}
 and the phase width used in composition is
 $t(k,b,\delta)=\max(1,t_0(k,b,\delta))$.
-The corresponding declarations are:
-\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
-preparedMultiplierBits
-preparedInverseBits
-passTransformBitLengthBound
-passPhaseTransformBitLengthBound
-\end{lstlisting}
-
-Equations \eqref{eq:preparedprincipal}, \eqref{eq:columnbound}, and
-\eqref{eq:passbound} correspond to:
-\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
-preparedPrincipalExecutionBitOperationBound
-boundedColumnExecutionBitOperationBound
-passExecutionBitOperationBound
-\end{lstlisting}
-Equations \eqref{eq:stabfactor}--\eqref{eq:stabexecwidth} correspond to:
-\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
-stabilizationFactorBitLengthBound
-stabilizationCompositionBitLength
-stabilizationTransformWorkBound
-stabilizationExecutionTransformBitLengthBound
-\end{lstlisting}
-Finally, \eqref{eq:transformrec} and \eqref{eq:smithrec} correspond to:
-\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
-smithTransformWorkBound
-smithExecutionBitOperationWorkBound
-\end{lstlisting}
 
 \subsection{Degree calculation}
 
 \begin{longtable}{@{}p{0.38\linewidth}r p{0.46\linewidth}@{}}
-\caption{Degree ledger obtained from \eqref{eq:degrules}.  ``Subst.'' means one application of \code{PolyEnvelope.monotoneSubstitution}; ``dim-rec.'' means \code{dimensionRecursion}.}
+\caption{Degree ledger obtained from \eqref{eq:degrules}.  ``Subst.'' means one monotone substitution; ``dim-rec.'' means dimension recursion.}
 \label{tab:degreeledger}\\
 \toprule
 Envelope / paper notation & Degree & Immediate construction \\
@@ -1138,7 +1033,7 @@ determinant width $D$ & 5 & $n(\natsize(n)+b)+2$ \\
 determinant iteration width $I$ & 7 & affine sum containing $n(\natsize(n)+b+3)$ \\
 determinant entry cost $E_{\det}$ & 34 & scalar/dot bounds at $I$ \\
 determinant execution $\mathsf{Det}$ & 38 & $n^3E_{\det}+\MulCost$ \\
-principal stage polynomial $p$ & 19 & seven explicit stage-width constructions \\
+principal stage width $P_{\mathrm{stage}}$ & 19 & seven explicit stage-width constructions \\
 principal stage boundary $g$ & 7 & quadratic dimension/input expression \\
 principal matrix width $P$ & 172 & substitution $P_{\mathrm{stage}}(n,g(n,b))$ and addition \\
 principal multiplier width $U_P$ & 175 & upper bound in \eqref{eq:principalmultiplierapp} \\
@@ -1147,7 +1042,7 @@ bounded-column matrix width $B_C$ & 10 & upper bound in \eqref{eq:bcintermediate
 bounded-column multiplier $U_C$ & 16 & $\natsize+B_C+D$ \\
 bounded-column inverse $I_C$ & 61 & $\natsize+b+D(n,B_C)$ \\
 bounded-XGCD uniform cost $X$ & 39 & coefficient, reduction, Euclidean-step bounds \\
-scalar transition $\mathsf{Scalar}$ & 42 & $X+1+3Q+1$ \\
+scalar transition $\mathsf{Scalar}$ & 42 & $X+1+3\DivCost(w,w)+1$ \\
 principal dense replay & 551 & \eqref{eq:densereplay} at $P,U_P,I_P$ \\
 principal execution $\mathsf{PHNF}$ & 7,312 & scalar substitution at $P$ plus dense replay \\
 preparation $\mathsf{Prep}$ & 118 & dim-rec. with determinant-execution step \\
