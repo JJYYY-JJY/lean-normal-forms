@@ -1,0 +1,280 @@
+{
+  "binary_sha256": "be6897ec9f32460887aabc9faf60d3594e48202c1aa7faeb0ea5392d8f5e140d",
+  "cases": [
+    {
+      "additions": 872,
+      "arithmetic_operation_total": 1764,
+      "bit_bound": 5440312228127865848,
+      "bit_cost": 3039,
+      "case": "hnf-prepared-3x3",
+      "determinant_bits": 3,
+      "diagonal": [
+        2,
+        1,
+        2
+      ],
+      "dimension": 3,
+      "injections": 0,
+      "input_bits": 5,
+      "input_encoding_bits": 202,
+      "left_bits": 4,
+      "left_inverse_bits": 4,
+      "multiplications": 876,
+      "normalizations": 3,
+      "passes": 0,
+      "result_bits": 2,
+      "right_bits": 0,
+      "right_inverse_bits": 0,
+      "standalone_divmod_calls": 10,
+      "valid": true,
+      "xgcd_calls": 3
+    },
+    {
+      "additions": 285,
+      "arithmetic_operation_total": 586,
+      "bit_bound": 611745245364163594388,
+      "bit_cost": 847,
+      "case": "smith-repeat-2x2",
+      "determinant_bits": 3,
+      "diagonal": [
+        1,
+        4
+      ],
+      "dimension": 2,
+      "injections": 0,
+      "input_bits": 2,
+      "input_encoding_bits": 66,
+      "left_bits": 2,
+      "left_inverse_bits": 2,
+      "multiplications": 286,
+      "normalizations": 5,
+      "output_encoding_bits": 622,
+      "passes": 2,
+      "result_bits": 3,
+      "right_bits": 2,
+      "right_inverse_bits": 2,
+      "standalone_divmod_calls": 8,
+      "valid": true,
+      "xgcd_calls": 2
+    },
+    {
+      "additions": 589,
+      "arithmetic_operation_total": 1209,
+      "bit_bound": 611745245364163594388,
+      "bit_cost": 1815,
+      "case": "smith-injection-2x2",
+      "determinant_bits": 3,
+      "diagonal": [
+        1,
+        6
+      ],
+      "dimension": 2,
+      "injections": 1,
+      "input_bits": 2,
+      "input_encoding_bits": 62,
+      "left_bits": 2,
+      "left_inverse_bits": 2,
+      "multiplications": 592,
+      "normalizations": 8,
+      "output_encoding_bits": 718,
+      "passes": 3,
+      "result_bits": 3,
+      "right_bits": 3,
+      "right_inverse_bits": 3,
+      "standalone_divmod_calls": 16,
+      "valid": true,
+      "xgcd_calls": 4
+    }
+  ],
+  "created_utc": "2026-08-01T17:43:09.584575+00:00",
+  "policy": {
+    "hosted_ci_absolute_time_gate": false,
+    "measurements": 7,
+    "summary_method": "median",
+    "warmups": 1
+  },
+  "profile": "research-kannan-bachem-v0.2.0-dev",
+  "research_version": "0.2.0-dev",
+  "schema": "normalforms.kannan-bachem-benchmark/v2",
+  "source": {
+    "profile_source_file_count": 104,
+    "profile_source_sha256": "83b2421d90bdf35cffac8041af928f5e870d650746031c18ec8ee2cd976430de"
+  },
+  "stages": [
+    {
+      "case_names": [
+        "hnf-prepared-3x3"
+      ],
+      "id": "prepared_hnf",
+      "observations": [
+        {
+          "iteration": 1,
+          "wall_seconds": 8.08134
+        },
+        {
+          "iteration": 2,
+          "wall_seconds": 8.024117
+        },
+        {
+          "iteration": 3,
+          "wall_seconds": 8.073565
+        },
+        {
+          "iteration": 4,
+          "wall_seconds": 8.048932
+        },
+        {
+          "iteration": 5,
+          "wall_seconds": 7.973616
+        },
+        {
+          "iteration": 6,
+          "wall_seconds": 8.200376
+        },
+        {
+          "iteration": 7,
+          "wall_seconds": 8.101305
+        }
+      ],
+      "summary": {
+        "wall_seconds": {
+          "maximum": 8.200376,
+          "median": 8.073565,
+          "minimum": 7.973616
+        }
+      }
+    },
+    {
+      "case_names": [
+        "smith-repeat-2x2"
+      ],
+      "id": "smith_repeat",
+      "observations": [
+        {
+          "iteration": 1,
+          "wall_seconds": 0.039451
+        },
+        {
+          "iteration": 2,
+          "wall_seconds": 0.040641
+        },
+        {
+          "iteration": 3,
+          "wall_seconds": 0.039799
+        },
+        {
+          "iteration": 4,
+          "wall_seconds": 0.039324
+        },
+        {
+          "iteration": 5,
+          "wall_seconds": 0.039108
+        },
+        {
+          "iteration": 6,
+          "wall_seconds": 0.038965
+        },
+        {
+          "iteration": 7,
+          "wall_seconds": 0.039309
+        }
+      ],
+      "summary": {
+        "wall_seconds": {
+          "maximum": 0.040641,
+          "median": 0.039324,
+          "minimum": 0.038965
+        }
+      }
+    },
+    {
+      "case_names": [
+        "smith-injection-2x2"
+      ],
+      "id": "smith_injection",
+      "observations": [
+        {
+          "iteration": 1,
+          "wall_seconds": 23.22839
+        },
+        {
+          "iteration": 2,
+          "wall_seconds": 23.124228
+        },
+        {
+          "iteration": 3,
+          "wall_seconds": 23.261687
+        },
+        {
+          "iteration": 4,
+          "wall_seconds": 23.331793
+        },
+        {
+          "iteration": 5,
+          "wall_seconds": 23.079705
+        },
+        {
+          "iteration": 6,
+          "wall_seconds": 23.273128
+        },
+        {
+          "iteration": 7,
+          "wall_seconds": 23.144002
+        }
+      ],
+      "summary": {
+        "wall_seconds": {
+          "maximum": 23.331793,
+          "median": 23.22839,
+          "minimum": 23.079705
+        }
+      }
+    },
+    {
+      "case_names": [
+        "hnf-prepared-3x3",
+        "smith-repeat-2x2",
+        "smith-injection-2x2"
+      ],
+      "id": "end_to_end",
+      "observations": [
+        {
+          "iteration": 1,
+          "wall_seconds": 31.362055
+        },
+        {
+          "iteration": 2,
+          "wall_seconds": 30.719606
+        },
+        {
+          "iteration": 3,
+          "wall_seconds": 31.232224
+        },
+        {
+          "iteration": 4,
+          "wall_seconds": 32.042153
+        },
+        {
+          "iteration": 5,
+          "wall_seconds": 30.952178
+        },
+        {
+          "iteration": 6,
+          "wall_seconds": 31.135003
+        },
+        {
+          "iteration": 7,
+          "wall_seconds": 30.69867
+        }
+      ],
+      "summary": {
+        "wall_seconds": {
+          "maximum": 32.042153,
+          "median": 31.135003,
+          "minimum": 30.69867
+        }
+      }
+    }
+  ],
+  "trust_boundary": "Native time is observational. Lean's kernel checks correctness, the concrete encoding bounds, and the arithmetic-leaf trace cost."
+}

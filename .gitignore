@@ -1,0 +1,25 @@
+/.lake/
+/build/
+/dist/
+/.elan/
+*.ilean
+*.olean
+*.trace
+__pycache__/
+*.py[cod]
+.DS_Store
+*.sw?
+*~
+# Publication build outputs; paper sources remain out of scope.
+/paper/**/*.pdf
+/paper/**/*.aux
+/paper/**/*.log
+/paper/**/*.out
+/paper/**/*.fls
+/paper/**/*.fdb_latexmk
+/paper/**/*.bbl
+/paper/**/*.blg
+/paper/**/*.synctex.gz
+/paper/.cache/
+/paper/rendered/
+/paper/.mpl-cache/

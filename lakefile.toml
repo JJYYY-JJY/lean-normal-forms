@@ -1,0 +1,27 @@
+name = "NormalForms"
+version = "0.2.0-dev"
+keywords = ["lean", "mathlib", "smith-normal-form", "bit-complexity"]
+defaultTargets = ["NormalForms"]
+testDriver = "NormalFormsTests"
+
+[leanOptions]
+pp.unicode.fun = true
+relaxedAutoImplicit = false
+weak.linter.mathlibStandardSet = true
+maxSynthPendingDepth = 3
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.32.0"
+
+[[lean_lib]]
+name = "NormalForms"
+
+[[lean_lib]]
+name = "NormalFormsTests"
+globs = ["NormalFormsTests"]
+
+[[lean_exe]]
+name = "normalforms-kannan-bachem-benchmark"
+root = "NormalForms.Benchmarks.KannanBachem"
